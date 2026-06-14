@@ -1,0 +1,863 @@
+
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body,#app{font-family:'Tajawal',sans-serif;direction:rtl;background:linear-gradient(160deg,#FFFDE7 0%,#E3F2FD 60%,#F0FDF4 100%);min-height:100vh}
+:root{--gold:#D4A017;--gold-light:#FFF8DC;--gold-border:#F0C040;--blue:#1A56DB;--blue-light:#EFF6FF;--blue-mid:#3B82F6;--teal:#0F766E;--white:#FFFFFF;--text:#0F172A;--muted:#64748B;--border:#E2E8F0;--radius:16px;--shadow:0 4px 24px rgba(0,0,0,0.08)}
+.page{display:none}.page.active{display:block;animation:pgIn 0.4s cubic-bezier(.22,.68,0,1.2)}
+@keyframes pgIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.hero{background:linear-gradient(135deg,#0C2D6B 0%,#1A56DB 50%,#2563EB 100%);padding:2rem 1.5rem 1.5rem;text-align:center;border-radius:0 0 32px 32px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:32px;background:linear-gradient(160deg,#FFFDE7 0%,#E3F2FD 60%,#F0FDF4 100%);border-radius:32px 32px 0 0}
+.hero-ornament{width:80px;height:80px;margin:0 auto 12px;background:linear-gradient(135deg,#D4A017,#F0C040,#FFF8DC);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 8px 32px rgba(212,160,23,0.5);animation:glow 2.5s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 8px 32px rgba(212,160,23,0.4)}50%{box-shadow:0 8px 48px rgba(212,160,23,0.8),0 0 0 12px rgba(212,160,23,0.1)}}
+.hero-title{color:#fff;font-size:24px;font-weight:900;letter-spacing:-0.5px}
+.hero-sub{color:rgba(255,255,255,0.75);font-size:14px;margin-top:4px}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:50px;padding:5px 14px;color:#fff;font-size:13px;margin-top:10px;backdrop-filter:blur(8px)}
+.container{max-width:900px;margin:0 auto;padding:1rem}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1rem 0}
+.stat-card{background:#fff;border-radius:var(--radius);padding:14px;text-align:center;box-shadow:var(--shadow);border:1.5px solid var(--border);transition:transform 0.2s}
+.stat-card:hover{transform:translateY(-2px)}
+.stat-num{font-size:28px;font-weight:900;line-height:1}
+.stat-num.gold{background:linear-gradient(135deg,#D4A017,#F0C040);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-num.blue{color:#1A56DB}
+.stat-num.green{color:#0F766E}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:4px;font-weight:500}
+.search-wrap{background:#fff;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow);border:2px solid transparent;transition:border-color 0.2s;margin-bottom:12px}
+.search-wrap:focus-within{border-color:#3B82F6}
+.search-wrap input{border:none;outline:none;flex:1;font-size:16px;font-family:'Tajawal',sans-serif;background:transparent;direction:rtl;color:var(--text)}
+.search-wrap i{color:var(--muted);font-size:20px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.btn{padding:10px 18px;border-radius:12px;border:none;cursor:pointer;font-size:14px;font-weight:700;font-family:'Tajawal',sans-serif;display:inline-flex;align-items:center;gap:6px;transition:all 0.2s;line-height:1}
+.btn:active{transform:scale(0.96)}
+.btn-gold{background:linear-gradient(135deg,#D4A017,#F0C040);color:#412402;box-shadow:0 4px 16px rgba(212,160,23,0.3)}
+.btn-gold:hover{box-shadow:0 6px 24px rgba(212,160,23,0.5);transform:translateY(-2px)}
+.btn-blue{background:linear-gradient(135deg,#1A56DB,#3B82F6);color:#fff;box-shadow:0 4px 16px rgba(26,86,219,0.3)}
+.btn-blue:hover{box-shadow:0 6px 24px rgba(26,86,219,0.5);transform:translateY(-2px)}
+.btn-teal{background:linear-gradient(135deg,#0F766E,#14B8A6);color:#fff;box-shadow:0 4px 16px rgba(15,118,110,0.3)}
+.btn-teal:hover{box-shadow:0 6px 24px rgba(15,118,110,0.5);transform:translateY(-2px)}
+.btn-danger{background:linear-gradient(135deg,#DC2626,#EF4444);color:#fff;box-shadow:0 4px 16px rgba(220,38,38,0.25)}
+.btn-ghost{background:#fff;color:var(--text);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:#F8FAFF;border-color:#3B82F6}
+.btn-sm{padding:6px 12px;font-size:13px;border-radius:8px}
+.members-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.member-card{background:#fff;border-radius:var(--radius);padding:0;box-shadow:var(--shadow);border:1.5px solid var(--border);transition:all 0.3s;overflow:hidden;cursor:pointer}
+.member-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.14);border-color:#93C5FD}
+.card-top{background:linear-gradient(135deg,#0C2D6B,#1A56DB);padding:14px 14px 10px;display:flex;align-items:center;gap:10px}
+.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#D4A017,#F0C040);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#412402;flex-shrink:0;box-shadow:0 4px 12px rgba(212,160,23,0.4)}
+.card-name{color:#fff;font-size:15px;font-weight:700;line-height:1.2}
+.card-num-badge{background:rgba(255,255,255,0.2);color:#fff;font-size:11px;padding:2px 8px;border-radius:20px;margin-top:3px;display:inline-block}
+.card-body{padding:12px 14px}
+.card-phone{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:4px;margin-bottom:10px}
+.months-mini{display:flex;gap:3px;flex-wrap:wrap}
+.m-dot{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;transition:all 0.2s}
+.m-dot.paid{background:linear-gradient(135deg,#D4A017,#F0C040);color:#412402;box-shadow:0 2px 8px rgba(212,160,23,0.4)}
+.m-dot.unpaid{background:#F1F5F9;color:#94A3B8;border:1px solid #E2E8F0}
+.paid-pct{font-size:11px;font-weight:700;color:#D4A017;margin-right:auto}
+.modal-bg{display:none;position:relative;z-index:100}
+.modal-bg.active{display:flex;animation:fadeIn 0.2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-wrap{background:rgba(15,23,42,0.6);backdrop-filter:blur(6px);border-radius:24px;padding:1.5rem;margin:1rem 0;width:100%}
+.modal{background:#fff;border-radius:24px;padding:1.5rem;box-shadow:0 32px 80px rgba(0,0,0,0.25);animation:slideUp 0.3s cubic-bezier(.22,.68,0,1.15)}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px) scale(0.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-title{font-size:20px;font-weight:900;color:var(--text);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.form-group{margin-bottom:14px}
+.form-label{font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px;display:block}
+.form-input{width:100%;padding:12px 14px;border:2px solid var(--border);border-radius:12px;font-size:15px;font-family:'Tajawal',sans-serif;direction:rtl;outline:none;transition:border-color 0.2s;color:var(--text);background:#FAFAFA}
+.form-input:focus{border-color:#3B82F6;background:#fff}
+.pin-row{display:flex;gap:10px;justify-content:center;direction:ltr;margin:8px 0}
+.pin-d{width:60px;height:68px;border:2px solid var(--border);border-radius:14px;font-size:30px;font-weight:900;text-align:center;outline:none;transition:all 0.2s;font-family:'Tajawal',sans-serif;background:#FAFAFA;color:var(--text)}
+.pin-d:focus{border-color:#3B82F6;background:#EFF6FF;transform:scale(1.06);box-shadow:0 0 0 4px rgba(59,130,246,0.15)}
+.pin-d.ok{border-color:#D4A017;background:#FFF8DC}
+.pin-d.err{animation:shake 0.4s ease;border-color:#DC2626;background:#FFF1F2}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.lockout-bar{background:#FFF7ED;border:2px solid #FED7AA;border-radius:12px;padding:10px 14px;text-align:center;color:#C2410C;font-size:14px;font-weight:700;display:none;margin-top:8px}
+.lockout-bar.show{display:block;animation:pgIn 0.3s ease}
+.months-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.month-cb{border-radius:12px;padding:10px 8px;text-align:center;cursor:pointer;transition:all 0.25s;border:2px solid var(--border);background:#FAFAFA;position:relative;overflow:hidden}
+.month-cb::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#D4A017,#F0C040);opacity:0;transition:opacity 0.25s}
+.month-cb.checked{border-color:#D4A017;background:#FFF8DC;box-shadow:0 4px 16px rgba(212,160,23,0.3)}
+.month-cb.checked::before{opacity:0.12}
+.month-cb:hover:not(.checked){border-color:#93C5FD;background:#EFF6FF}
+.month-label{font-size:13px;font-weight:700;color:var(--muted);position:relative;z-index:1;transition:color 0.2s}
+.month-cb.checked .month-label{color:#854F0B}
+.month-check{font-size:18px;display:block;margin-bottom:3px;position:relative;z-index:1;transition:transform 0.3s cubic-bezier(.22,.68,0,1.5)}
+.month-cb.checked .month-check{transform:scale(1.3)}
+.month-num{font-size:10px;color:#94A3B8;position:relative;z-index:1}
+.member-detail-header{background:linear-gradient(135deg,#0C2D6B,#1A56DB,#2563EB);border-radius:20px;padding:1.5rem;margin-bottom:1rem;color:#fff;display:flex;align-items:center;gap:14px}
+.member-detail-avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#D4A017,#F0C040);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#412402;flex-shrink:0;box-shadow:0 6px 20px rgba(212,160,23,0.5)}
+.progress-bar-wrap{background:rgba(255,255,255,0.2);border-radius:50px;height:8px;margin-top:8px;overflow:hidden}
+.progress-bar{height:100%;border-radius:50px;background:linear-gradient(90deg,#D4A017,#F0C040);transition:width 0.6s cubic-bezier(.22,.68,0,1.2)}
+.toast-box{position:relative;z-index:200;display:none}
+.toast-box.show{display:block;animation:pgIn 0.3s ease}
+.toast-inner{background:linear-gradient(135deg,#0C2D6B,#1A56DB);color:#fff;padding:12px 20px;border-radius:14px;font-size:14px;font-weight:700;font-family:'Tajawal',sans-serif;box-shadow:0 8px 32px rgba(0,0,0,0.3);display:flex;align-items:center;gap:8px;margin:8px 0}
+.toast-inner.ok{background:linear-gradient(135deg,#065F46,#059669)}
+.toast-inner.err{background:linear-gradient(135deg,#7F1D1D,#DC2626)}
+.toast-inner.warn{background:linear-gradient(135deg,#78350F,#D97706)}
+.invite-code-box{background:#F0FDF4;border:2px dashed #6EE7B7;border-radius:14px;padding:14px;font-size:12px;font-family:monospace;word-break:break-all;color:#065F46;line-height:1.6;margin-top:10px}
+.section-head{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:16px 0 8px;display:flex;align-items:center;gap:6px}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:12px 0}
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--muted)}
+.empty-state i{font-size:48px;display:block;margin-bottom:12px;color:#CBD5E1}
+.leader-badge{background:linear-gradient(135deg,#D4A017,#F0C040);color:#412402;font-size:12px;font-weight:800;padding:3px 12px;border-radius:50px;display:inline-flex;align-items:center;gap:4px}
+.year-nav{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:6px}
+.year-nav button{background:#fff;border:1.5px solid var(--border);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;color:var(--text)}
+.year-nav button:hover{border-color:#3B82F6;background:#EFF6FF}
+.year-nav .year-label{font-size:16px;font-weight:800;color:var(--text);min-width:60px;text-align:center}
+.export-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.export-btn{padding:12px 8px;border-radius:12px;border:none;cursor:pointer;font-size:13px;font-weight:700;font-family:'Tajawal',sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px;transition:all 0.2s}
+.export-btn i{font-size:24px}
+.export-btn:active{transform:scale(0.96)}
+.export-btn.xlsx{background:linear-gradient(135deg,#065F46,#059669);color:#fff;box-shadow:0 4px 12px rgba(5,150,105,0.3)}
+.export-btn.xlsx:hover{box-shadow:0 6px 20px rgba(5,150,105,0.5);transform:translateY(-2px)}
+.export-btn.docx{background:linear-gradient(135deg,#1A56DB,#3B82F6);color:#fff;box-shadow:0 4px 12px rgba(26,86,219,0.25)}
+.export-btn.docx:hover{box-shadow:0 6px 20px rgba(26,86,219,0.45);transform:translateY(-2px)}
+.export-btn.pdf{background:linear-gradient(135deg,#DC2626,#EF4444);color:#fff;box-shadow:0 4px 12px rgba(220,38,38,0.25)}
+.export-btn.pdf:hover{box-shadow:0 6px 20px rgba(220,38,38,0.45);transform:translateY(-2px)}
+</style>
+
+<h2 class="sr-only">نظام متابعة مدفوعات جمعية المنفقون</h2>
+<div id="toastArea" class="toast-box"></div>
+<div id="app">
+
+<div id="pgLogin" class="page active">
+  <div class="hero">
+    <div class="hero-ornament"><i class="ti ti-crown" aria-hidden="true"></i></div>
+    <div class="hero-title">قائمة المنفقون</div>
+    <div class="hero-sub">الله يتقبل منا ومنهم صالح الأعمال</div>
+    <div class="hero-badge"><i class="ti ti-shield-lock" aria-hidden="true" style="font-size:14px"></i> دخول المشرف</div>
+  </div>
+  <div class="container" style="max-width:420px">
+    <div style="background:#fff;border-radius:24px;padding:1.5rem;box-shadow:0 8px 40px rgba(0,0,0,0.1);border:1.5px solid var(--border);margin-top:1.5rem">
+      <div style="text-align:center;margin-bottom:1.2rem">
+        <div style="font-size:17px;font-weight:800;color:var(--text)">أدخل رمز المرور</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px">4 أرقام للدخول كمشرف</div>
+      </div>
+      <div class="pin-row">
+        <input class="pin-d" type="password" maxlength="1" id="lp0" inputmode="numeric" oninput="lpin(0)">
+        <input class="pin-d" type="password" maxlength="1" id="lp1" inputmode="numeric" oninput="lpin(1)">
+        <input class="pin-d" type="password" maxlength="1" id="lp2" inputmode="numeric" oninput="lpin(2)">
+        <input class="pin-d" type="password" maxlength="1" id="lp3" inputmode="numeric" oninput="lpin(3)">
+      </div>
+      <div class="lockout-bar" id="loginLock"><i class="ti ti-clock" aria-hidden="true"></i> <span id="loginLockTxt"></span></div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+        <button class="btn btn-gold" style="width:100%;justify-content:center;font-size:16px;padding:14px" onclick="doLogin()">
+          <i class="ti ti-login" aria-hidden="true"></i> دخول
+        </button>
+        <button class="btn btn-ghost" style="width:100%;justify-content:center" onclick="guestView()">
+          <i class="ti ti-eye" aria-hidden="true"></i> عرض بدون تعديل
+        </button>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:1rem">
+      <button class="btn btn-ghost btn-sm" onclick="openInviteJoin()"><i class="ti ti-link" aria-hidden="true"></i> لدي رابط دعوة</button>
+    </div>
+  </div>
+</div>
+
+<div id="pgMain" class="page">
+  <div class="hero">
+    <div class="hero-ornament"><i class="ti ti-users-group" aria-hidden="true"></i></div>
+    <div class="hero-title">قائمة المنفقون</div>
+    <div class="hero-sub">الله يتقبل منا ومنهم صالح الأعمال</div>
+    <div class="hero-badge" id="mainBadge"><i class="ti ti-star" aria-hidden="true" style="font-size:14px"></i> <span id="mainBadgeTxt">عرض</span></div>
+  </div>
+  <div class="container">
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num gold" id="sTotal">0</div><div class="stat-lbl">عدد الأعضاء</div></div>
+      <div class="stat-card"><div class="stat-num green" id="sPaid">0</div><div class="stat-lbl">دفعوا هذا الشهر</div></div>
+      <div class="stat-card"><div class="stat-num blue" id="sPct">0%</div><div class="stat-lbl">نسبة الإنجاز</div></div>
+    </div>
+    <div class="search-wrap">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <input type="text" id="searchQ" placeholder="ابحث بالاسم أو الرقم..." oninput="renderGrid()">
+      <i class="ti ti-x" aria-hidden="true" style="cursor:pointer;color:#94A3B8;font-size:18px" onclick="document.getElementById('searchQ').value='';renderGrid()"></i>
+    </div>
+    <div class="top-actions" id="adminActions" style="display:none">
+      <button class="btn btn-gold" onclick="openAdd()"><i class="ti ti-user-plus" aria-hidden="true"></i> إضافة عضو</button>
+      <button class="btn btn-blue" onclick="openInviteGen()"><i class="ti ti-link" aria-hidden="true"></i> دعوة</button>
+      <button class="btn btn-teal" onclick="openExportModal()"><i class="ti ti-download" aria-hidden="true"></i> تصدير</button>
+      <button class="btn btn-ghost" onclick="logout()"><i class="ti ti-logout" aria-hidden="true"></i> خروج</button>
+    </div>
+    <div id="mainGrid" class="members-grid"></div>
+  </div>
+</div>
+
+<div id="pgMember" class="page">
+  <div class="container">
+    <button class="btn btn-ghost btn-sm" onclick="goBack()" style="margin-bottom:12px"><i class="ti ti-arrow-right" aria-hidden="true"></i> رجوع</button>
+    <div id="memberDetailHeader" class="member-detail-header"></div>
+    <div id="monthsSection"></div>
+    <div id="memberAdminActions" style="display:none;margin-top:12px">
+      <div class="section-head"><i class="ti ti-settings" aria-hidden="true" style="font-size:14px"></i> إدارة العضو</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-blue btn-sm" onclick="openEdit()"><i class="ti ti-edit" aria-hidden="true"></i> تعديل البيانات</button>
+        <button class="btn btn-danger btn-sm" onclick="openDeleteConfirm()"><i class="ti ti-trash" aria-hidden="true"></i> حذف العضو</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="pgModals" style="padding:0 1rem 2rem">
+
+<div class="modal-bg" id="mPass">
+  <div class="modal-wrap"><div class="modal">
+    <div class="modal-title"><i class="ti ti-lock" aria-hidden="true" style="color:#1A56DB"></i> <span id="mPassTitle">تأكيد الباسورد</span></div>
+    <div class="pin-row">
+      <input class="pin-d" type="password" maxlength="1" id="mp0" inputmode="numeric" oninput="mpin(0)">
+      <input class="pin-d" type="password" maxlength="1" id="mp1" inputmode="numeric" oninput="mpin(1)">
+      <input class="pin-d" type="password" maxlength="1" id="mp2" inputmode="numeric" oninput="mpin(2)">
+      <input class="pin-d" type="password" maxlength="1" id="mp3" inputmode="numeric" oninput="mpin(3)">
+    </div>
+    <div class="lockout-bar" id="mLock"><i class="ti ti-clock" aria-hidden="true"></i> <span id="mLockTxt"></span></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn btn-gold" style="flex:1;justify-content:center" onclick="checkMPass()"><i class="ti ti-check" aria-hidden="true"></i> تأكيد</button>
+      <button class="btn btn-ghost" onclick="closeM('mPass')"><i class="ti ti-x" aria-hidden="true"></i> إلغاء</button>
+    </div>
+  </div></div>
+</div>
+
+<div class="modal-bg" id="mAdd">
+  <div class="modal-wrap"><div class="modal">
+    <div class="modal-title" id="addTitle"><i class="ti ti-user-plus" aria-hidden="true" style="color:#059669"></i> إضافة عضو</div>
+    <div class="form-group">
+      <label class="form-label">رقم العضو</label>
+      <input class="form-input" id="fNum" type="number" placeholder="رقم تسلسلي">
+    </div>
+    <div class="form-group">
+      <label class="form-label">الاسم <span style="color:#DC2626">*</span></label>
+      <input class="form-input" id="fName" type="text" placeholder="اسم العضو">
+    </div>
+    <div class="form-group">
+      <label class="form-label">رقم الهاتف</label>
+      <input class="form-input" id="fPhone" type="tel" placeholder="اختياري">
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn btn-teal" style="flex:1;justify-content:center" onclick="saveMember()"><i class="ti ti-check" aria-hidden="true"></i> <span id="saveLabel">حفظ</span></button>
+      <button class="btn btn-ghost" onclick="closeM('mAdd')">إلغاء</button>
+    </div>
+  </div></div>
+</div>
+
+<div class="modal-bg" id="mDelete">
+  <div class="modal-wrap"><div class="modal">
+    <div class="modal-title"><i class="ti ti-alert-triangle" aria-hidden="true" style="color:#DC2626"></i> تأكيد الحذف</div>
+    <p style="font-size:15px;color:var(--text);margin-bottom:1rem" id="deleteText">هل أنت متأكد؟</p>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-danger" style="flex:1;justify-content:center" onclick="doDelete()"><i class="ti ti-trash" aria-hidden="true"></i> حذف</button>
+      <button class="btn btn-ghost" onclick="closeM('mDelete')">إلغاء</button>
+    </div>
+  </div></div>
+</div>
+
+<div class="modal-bg" id="mInvite">
+  <div class="modal-wrap"><div class="modal">
+    <div class="modal-title"><i class="ti ti-link" aria-hidden="true" style="color:#1A56DB"></i> رابط الدعوة</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:8px">الرابط يعمل مرة واحدة فقط ويصلح 24 ساعة.</p>
+    <div class="invite-code-box" id="inviteBox">...</div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn btn-blue" style="flex:1;justify-content:center" onclick="copyInvite()"><i class="ti ti-copy" aria-hidden="true"></i> نسخ</button>
+      <button class="btn btn-ghost" onclick="closeM('mInvite')">إغلاق</button>
+    </div>
+  </div></div>
+</div>
+
+<div class="modal-bg" id="mJoin">
+  <div class="modal-wrap"><div class="modal">
+    <div class="modal-title"><i class="ti ti-user-plus" aria-hidden="true" style="color:#059669"></i> الانضمام بدعوة</div>
+    <div class="form-group">
+      <label class="form-label">الاسم <span style="color:#DC2626">*</span></label>
+      <input class="form-input" id="jName" type="text" placeholder="اسمك">
+    </div>
+    <div class="form-group">
+      <label class="form-label">رقم الهاتف</label>
+      <input class="form-input" id="jPhone" type="tel" placeholder="اختياري">
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn btn-teal" style="flex:1;justify-content:center" onclick="doJoin()"><i class="ti ti-check" aria-hidden="true"></i> انضمام</button>
+      <button class="btn btn-ghost" onclick="closeM('mJoin')">إلغاء</button>
+    </div>
+  </div></div>
+</div>
+
+<div class="modal-bg" id="mExport">
+  <div class="modal-wrap"><div class="modal">
+    <div class="modal-title"><i class="ti ti-download" aria-hidden="true" style="color:#0F766E"></i> تصدير البيانات</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:4px">اختر صيغة الملف المطلوبة:</p>
+    <div class="export-btns">
+      <button class="export-btn xlsx" onclick="exportXLSX()">
+        <i class="ti ti-file-spreadsheet" aria-hidden="true"></i>
+        Excel
+      </button>
+      <button class="export-btn docx" onclick="exportDOCX()">
+        <i class="ti ti-file-word" aria-hidden="true"></i>
+        Word
+      </button>
+      <button class="export-btn pdf" onclick="exportPDF()">
+        <i class="ti ti-file-type-pdf" aria-hidden="true"></i>
+        PDF
+      </button>
+    </div>
+    <div style="margin-top:12px">
+      <button class="btn btn-ghost" style="width:100%;justify-content:center" onclick="closeM('mExport')">إغلاق</button>
+    </div>
+  </div></div>
+</div>
+
+</div>
+</div>
+
+<script>
+const PASS='1987';
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const MONTH_COLORS=['#E11D48','#D97706','#7C3AED','#059669','#1A56DB','#0F766E','#B45309','#DC2626','#6D28D9','#047857','#1D4ED8','#9333EA'];
+const LOCKOUT_MS=3*60*1000;
+const CUR_YEAR=new Date().getFullYear();
+const CUR_MONTH=new Date().getMonth();
+
+let db={members:[],payments:{},invites:{},loginFails:0,loginLockUntil:0,modalFails:0,modalLockUntil:0};
+let isLeader=false;
+let curMemberId=null;
+let curViewYear=CUR_YEAR;
+let pendingModalAction=null;
+let editingId=null;
+let deleteId=null;
+let pendingInviteToken=null;
+
+const initData=[
+  {id:1,name:'دعاء رافت',phone:'01116953774'},{id:2,name:'أم حفصه',phone:'01142907421'},
+  {id:3,name:'أمل أم معاذ',phone:'01126367653'},{id:4,name:'سلمى',phone:'01005386058'},
+  {id:5,name:'أسماء نصر',phone:'01159883246'},{id:6,name:'زينب صالح',phone:'01203114358'},
+  {id:7,name:'سندس رافت',phone:'01128707154'},{id:8,name:'هدير رافت',phone:'01019616368'},
+  {id:9,name:'سعاد',phone:'01124809172'},{id:10,name:'هند أم ي',phone:''},
+  {id:11,name:'والدة أسماء',phone:''},{id:12,name:'أم رودينا',phone:'01122297117'},
+  {id:13,name:'أم هاجر حماده',phone:'01141275425'},{id:14,name:'أم مريم',phone:'01143879684'},
+  {id:15,name:'هند أبو الحمد',phone:'01111011640'},{id:16,name:'أسماء قرآن سمسم',phone:'01153651685'},
+  {id:17,name:'أم بلال',phone:'01557161458'},{id:18,name:'حنان سنابل',phone:'01102609403'},
+  {id:19,name:'إسلام صالح',phone:'01280223379'},{id:20,name:'أمة الله',phone:'01117219155'},
+  {id:21,name:'أم ملك سامح',phone:'01159523518'},{id:22,name:'جنه عصام',phone:'01113282796'},
+  {id:23,name:'سماح نادي',phone:'01228206529'},{id:24,name:'ولاء صبح',phone:'01018603460'},
+  {id:25,name:'دعاء محمد عبد العال',phone:'01144539504'},{id:26,name:'أم أحمد',phone:'01143885732'},
+  {id:27,name:'سماح أم يوسف',phone:'01159089556'},{id:28,name:'منة هيثم',phone:'01147359271'},
+  {id:29,name:'رانيا أم رقية',phone:'01125687059'},{id:30,name:'أم آدم محمدي',phone:'01119290947'},
+  {id:31,name:'أم أحمد فرح',phone:'01063498409'},{id:32,name:'شيماء أحمد متولي',phone:'01122134678'},
+  {id:33,name:'أم ميار وأحمد جمال',phone:'01114935582'},{id:34,name:'أم محمد سند',phone:'01064940810'},
+  {id:35,name:'هدى إسماعيل',phone:'01113656363'},{id:36,name:'أم معاذ محمود',phone:'01122239550'},
+  {id:37,name:'أميمة زكريا',phone:'01117414950'},{id:38,name:'شيماء نجاح',phone:'01000390839'},
+  {id:39,name:'هاجر أخت أم فرح',phone:''},{id:40,name:'سامية أم شاهر',phone:'01110400731'},
+  {id:41,name:'وفاء',phone:'01207476321'},{id:42,name:'حكمت عبد الله',phone:'01145490852'},
+  {id:43,name:'أم الرياء أيمن',phone:'01014712567'},{id:44,name:'أم عمار',phone:'01157937981'},
+  {id:45,name:'أم كرم وكريم',phone:'01221566235'},{id:46,name:'والدة مروه',phone:''},
+  {id:47,name:'مريم عصام',phone:'01159137857'},{id:48,name:'أم سجده',phone:'01284901731'},
+  {id:49,name:'سمر أم جنه إبراهيم',phone:'01112139925'},{id:50,name:'رشا حسن',phone:'01103776398'},
+  {id:51,name:'أم هدى مصطفى',phone:'01272737545'},{id:52,name:'أم ريماس فرح',phone:'01119483112'},
+  {id:53,name:'سناء محمود',phone:'01127132001'},{id:54,name:'أم أحمد عبد العظيم',phone:'01030323444'},
+  {id:55,name:'أم جين ممدوح',phone:'01141389585'},{id:56,name:'فاعل خير',phone:''},
+  {id:57,name:'أم حال معهد الحسن',phone:'01201241917'},{id:58,name:'ميس ندا',phone:'01155124669'},
+  {id:59,name:'ولاء سنابل',phone:'01272328004'},{id:60,name:'أم الرياء',phone:'01111614209'},
+  {id:61,name:'م فتح',phone:'01159413227'},{id:62,name:'رميثاء مجدي',phone:'01150897585'},
+  {id:63,name:'أحمد خليفه',phone:''},{id:64,name:'أم زينه',phone:'01121276640'},
+  {id:65,name:'أم عبد الملك',phone:'01144668857'},{id:66,name:'أم هاجرينا',phone:'01206796923'},
+  {id:67,name:'آمال جلال',phone:'01156511487'},{id:68,name:'شيماء محمد',phone:'01111322805'},
+  {id:69,name:'أم محمود سعد',phone:'01288461658'},{id:70,name:'آية عبد الحميد',phone:'01122232615'},
+  {id:71,name:'إيمان أم عبد الله',phone:'01148490862'},{id:72,name:'بسنت الفف',phone:'01120361478'},
+  {id:73,name:'منار عبد الخالق',phone:'01126999247'},{id:74,name:'نجلاء',phone:'01018499499'},
+  {id:75,name:'وفاء فوزي',phone:'01221251138'},{id:76,name:'م علي الخو',phone:'01010318736'},
+  {id:77,name:'ريهام عبد الغفور',phone:'01271864550'},{id:78,name:'صباح محمد',phone:'01158556462'},
+  {id:79,name:'منار حسن',phone:'01143563223'},{id:80,name:'أم حسن',phone:'01154649941'},
+  {id:81,name:'عبدي محمد',phone:'01121925912'},{id:82,name:'عبدي حسيب',phone:'01115540584'},
+  {id:83,name:'أم رسائل',phone:'01226685882'},{id:84,name:'أم محمد',phone:'01285394186'},
+  {id:85,name:'سالم أسماء',phone:'01070281653'},{id:86,name:'أم آمن',phone:'01143942531'},
+  {id:87,name:'أبو آمن',phone:'01143942531'},{id:88,name:'فاعل خير 2',phone:''},
+  {id:89,name:'فاعل خير 3',phone:''}
+];
+
+function payKey(mid,year,mo){return mid+'_'+year+'_'+mo;}
+
+function loadDB(){
+  try{
+    const s=localStorage.getItem('jamiyaProDB_v2');
+    if(s){
+      db=JSON.parse(s);
+      if(!db.paymentsV2)db.paymentsV2={};
+    }else{
+      db.members=[...initData];
+      db.paymentsV2={};
+      // migrate old payments if any
+      try{
+        const old=localStorage.getItem('jamiyaProDB');
+        if(old){
+          const oldDB=JSON.parse(old);
+          if(oldDB.payments){
+            Object.keys(oldDB.payments).forEach(mid=>{
+              Object.keys(oldDB.payments[mid]).forEach(mo=>{
+                if(oldDB.payments[mid][mo]){
+                  db.paymentsV2[payKey(mid,CUR_YEAR,mo)]=true;
+                }
+              });
+            });
+          }
+          if(oldDB.members&&oldDB.members.length>0) db.members=oldDB.members;
+          if(oldDB.invites) db.invites=oldDB.invites;
+        }
+      }catch(e){}
+    }
+    if(!db.paymentsV2)db.paymentsV2={};
+    if(!db.invites)db.invites={};
+  }catch(e){db.members=[...initData];db.paymentsV2={};db.invites={};}
+  checkInviteParam();
+}
+function saveDB(){try{localStorage.setItem('jamiyaProDB_v2',JSON.stringify(db));}catch(e){}}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function toast(msg,type=''){
+  const area=document.getElementById('toastArea');
+  area.className='toast-box show';
+  area.innerHTML=`<div class="toast-inner ${type}"><i class="ti ti-${type==='ok'?'circle-check':type==='err'?'alert-circle':'info-circle'}" aria-hidden="true"></i> ${msg}</div>`;
+  setTimeout(()=>area.classList.remove('show'),3000);
+}
+
+function lpin(i){
+  const el=document.getElementById('lp'+i);
+  el.value=el.value.replace(/\D/g,'').slice(-1);
+  if(el.value)el.classList.add('ok'); else el.classList.remove('ok');
+  if(el.value&&i<3)document.getElementById('lp'+(i+1)).focus();
+  if(i===3&&el.value)doLogin();
+}
+function clearLP(){['lp0','lp1','lp2','lp3'].forEach(id=>{const e=document.getElementById(id);e.value='';e.classList.remove('ok','err');});}
+function doLogin(){
+  const now=Date.now();
+  if(now<db.loginLockUntil){showLoginLock();return;}
+  const v=['lp0','lp1','lp2','lp3'].map(id=>document.getElementById(id).value).join('');
+  if(v.length<4){toast('أكمل الرمز','warn');return;}
+  if(v===PASS){
+    db.loginFails=0;db.loginLockUntil=0;saveDB();
+    isLeader=true;clearLP();
+    document.getElementById('mainBadgeTxt').textContent='مشرف';
+    document.getElementById('adminActions').style.display='flex';
+    showPage('pgMain');updateStats();renderGrid();
+    toast('مرحباً أيها المشرف','ok');
+  }else{
+    db.loginFails=(db.loginFails||0)+1;
+    if(db.loginFails>=5){db.loginLockUntil=Date.now()+LOCKOUT_MS;db.loginFails=0;}
+    saveDB();
+    ['lp0','lp1','lp2','lp3'].forEach(id=>document.getElementById(id).classList.add('err'));
+    clearLP();
+    if(db.loginLockUntil>Date.now())showLoginLock();
+    else toast(`رمز خاطئ! تبقى ${5-db.loginFails} محاولات`,'err');
+  }
+}
+function showLoginLock(){
+  const bar=document.getElementById('loginLock');
+  bar.classList.add('show');
+  const tick=()=>{
+    const r=Math.ceil((db.loginLockUntil-Date.now())/1000);
+    if(r<=0){bar.classList.remove('show');return;}
+    document.getElementById('loginLockTxt').textContent=`انتظر ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`;
+    setTimeout(tick,1000);
+  };tick();
+}
+function guestView(){
+  isLeader=false;
+  document.getElementById('mainBadgeTxt').textContent='عرض';
+  document.getElementById('adminActions').style.display='none';
+  showPage('pgMain');updateStats();renderGrid();
+}
+function logout(){isLeader=false;clearLP();showPage('pgLogin');}
+
+function mpin(i){
+  const el=document.getElementById('mp'+i);
+  el.value=el.value.replace(/\D/g,'').slice(-1);
+  if(el.value)el.classList.add('ok'); else el.classList.remove('ok');
+  if(el.value&&i<3)document.getElementById('mp'+(i+1)).focus();
+  if(i===3&&el.value)checkMPass();
+}
+function clearMP(){['mp0','mp1','mp2','mp3'].forEach(id=>{const e=document.getElementById(id);e.value='';e.classList.remove('ok','err');});}
+function checkMPass(){
+  const now=Date.now();
+  if(now<db.modalLockUntil){showModalLock();return;}
+  const v=['mp0','mp1','mp2','mp3'].map(id=>document.getElementById(id).value).join('');
+  if(v.length<4){toast('أكمل الرمز','warn');return;}
+  if(v===PASS){
+    db.modalFails=0;db.modalLockUntil=0;saveDB();
+    closeM('mPass');
+    if(pendingModalAction)pendingModalAction();
+    pendingModalAction=null;
+  }else{
+    db.modalFails=(db.modalFails||0)+1;
+    if(db.modalFails>=5){db.modalLockUntil=Date.now()+LOCKOUT_MS;db.modalFails=0;}
+    saveDB();
+    ['mp0','mp1','mp2','mp3'].forEach(id=>document.getElementById(id).classList.add('err'));
+    clearMP();
+    if(db.modalLockUntil>Date.now())showModalLock();
+    else toast(`رمز خاطئ! تبقى ${5-db.modalFails} محاولات`,'err');
+  }
+}
+function showModalLock(){
+  const bar=document.getElementById('mLock');
+  bar.classList.add('show');
+  const tick=()=>{
+    const r=Math.ceil((db.modalLockUntil-Date.now())/1000);
+    if(r<=0){bar.classList.remove('show');return;}
+    document.getElementById('mLockTxt').textContent=`انتظر ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`;
+    setTimeout(tick,1000);
+  };tick();
+}
+function requirePass(title,action){
+  document.getElementById('mPassTitle').textContent=title;
+  clearMP();
+  document.getElementById('mLock').classList.remove('show');
+  pendingModalAction=action;
+  openM('mPass');
+  setTimeout(()=>document.getElementById('mp0').focus(),120);
+}
+
+function openM(id){document.getElementById(id).classList.add('active');}
+function closeM(id){document.getElementById(id).classList.remove('active');}
+
+function getPaid(mid,year,mo){
+  return db.paymentsV2[payKey(mid,year,mo)]||false;
+}
+function togglePay(mid,mo){
+  const k=payKey(mid,curViewYear,mo);
+  db.paymentsV2[k]=!db.paymentsV2[k];
+  if(!db.paymentsV2[k])delete db.paymentsV2[k];
+  saveDB();
+  refreshMemberPage(mid);
+  updateStats();
+  const m=db.members.find(x=>x.id===mid);
+  const isPaid=db.paymentsV2[k]||false;
+  toast(isPaid?`تم تسجيل دفع ${MONTHS[mo]} ${curViewYear} لـ ${m.name}`:`تم إلغاء دفع ${MONTHS[mo]} ${curViewYear}`,isPaid?'ok':'warn');
+}
+
+// FIX: stats now uses CUR_YEAR and CUR_MONTH (actual current month)
+function paidCountAll(){
+  return db.members.filter(m=>getPaid(m.id,CUR_YEAR,CUR_MONTH)).length;
+}
+function totalPaidMonths(mid,year){
+  return MONTHS.filter((_,i)=>getPaid(mid,year,i)).length;
+}
+
+function updateStats(){
+  document.getElementById('sTotal').textContent=db.members.length;
+  const p=paidCountAll();
+  document.getElementById('sPaid').textContent=p;
+  const pct=db.members.length?Math.round(p/db.members.length*100):0;
+  document.getElementById('sPct').textContent=pct+'%';
+}
+
+function getInitials(name){
+  const parts=name.trim().split(' ');
+  return parts.length>=2?parts[0][0]+parts[1][0]:name[0]||'؟';
+}
+
+function renderGrid(){
+  const q=(document.getElementById('searchQ').value||'').trim();
+  const filtered=db.members.filter(m=>!q||m.name.includes(q)||String(m.id).includes(q)||(m.phone&&m.phone.includes(q)));
+  const g=document.getElementById('mainGrid');
+  if(!filtered.length){
+    g.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><i class="ti ti-search-off" aria-hidden="true"></i><div>لا توجد نتائج</div></div>`;
+    return;
+  }
+  g.innerHTML=filtered.map(m=>{
+    const paid=MONTHS.map((_,i)=>getPaid(m.id,CUR_YEAR,i));
+    const cnt=paid.filter(Boolean).length;
+    const pct=Math.round(cnt/12*100);
+    const dots=MONTHS.map((_,i)=>`<div class="m-dot ${paid[i]?'paid':'unpaid'}" title="${MONTHS[i]}" style="${paid[i]?'background:'+MONTH_COLORS[i]+';box-shadow:0 2px 6px '+MONTH_COLORS[i]+'55':''}">${i+1}</div>`).join('');
+    return `<div class="member-card" onclick="openMemberPage(${m.id})">
+      <div class="card-top">
+        <div class="avatar">${getInitials(m.name)}</div>
+        <div>
+          <div class="card-name">${m.name}</div>
+          <span class="card-num-badge"># ${m.id}${m.phone?' · '+m.phone:' · بدون رقم'}</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="months-mini">${dots}<span class="paid-pct">${cnt}/12</span></div>
+        <div style="background:#F1F5F9;border-radius:50px;height:5px;margin-top:8px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#D4A017,#F0C040);border-radius:50px;transition:width 0.6s ease"></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openMemberPage(id){
+  curMemberId=id;
+  curViewYear=CUR_YEAR;
+  showPage('pgMember');
+  refreshMemberPage(id);
+  document.getElementById('memberAdminActions').style.display=isLeader?'block':'none';
+}
+
+function changeYear(delta){
+  curViewYear+=delta;
+  refreshMemberPage(curMemberId);
+}
+
+function refreshMemberPage(id){
+  const m=db.members.find(x=>x.id===id);
+  if(!m)return;
+  const paid=MONTHS.map((_,i)=>getPaid(id,curViewYear,i));
+  const cnt=paid.filter(Boolean).length;
+  const pct=Math.round(cnt/12*100);
+  document.getElementById('memberDetailHeader').innerHTML=`
+    <div class="member-detail-avatar">${getInitials(m.name)}</div>
+    <div style="flex:1">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="font-size:20px;font-weight:900">${m.name}</span>
+        ${isLeader?`<span class="leader-badge"><i class="ti ti-crown" aria-hidden="true" style="font-size:12px"></i> مشرف</span>`:''}
+      </div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.7);margin-top:2px"># ${m.id}${m.phone?' · '+m.phone:''}</div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.85);margin-top:6px">دفع ${cnt} شهر من 12 (${pct}%) - سنة ${curViewYear}</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+    </div>
+  `;
+  const cbs=MONTHS.map((mo,i)=>{
+    const isPaid=paid[i];
+    const col=MONTH_COLORS[i];
+    return `<div class="month-cb ${isPaid?'checked':''}" onclick="${isLeader?`togglePayAuth(${id},${i})`:'guestClickPay()'}" style="${isPaid?'border-color:'+col+';box-shadow:0 4px 16px '+col+'44':''}">
+      <span class="month-check" style="${isPaid?'color:'+col:'color:#CBD5E1'}"><i class="ti ti-${isPaid?'circle-check':'circle'}" aria-hidden="true"></i></span>
+      <div class="month-label">${mo}</div>
+      <div class="month-num">${i+1}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('monthsSection').innerHTML=`
+    <div style="background:#fff;border-radius:20px;padding:1rem;box-shadow:var(--shadow);border:1.5px solid var(--border)">
+      <div class="section-head"><i class="ti ti-calendar" aria-hidden="true" style="font-size:14px"></i> سجل الدفعات الشهرية</div>
+      <div class="year-nav">
+        <button onclick="changeYear(-1)" aria-label="السنة السابقة"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+        <span class="year-label">${curViewYear}</span>
+        <button onclick="changeYear(1)" aria-label="السنة التالية"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+      </div>
+      ${!isLeader?`<div style="background:#FFF8DC;border:1.5px solid #F0C040;border-radius:12px;padding:8px 12px;font-size:13px;color:#854F0B;margin-bottom:10px"><i class="ti ti-lock" aria-hidden="true"></i> سجّل دخول كمشرف لتعديل الدفعات</div>`:''}
+      <div class="months-grid">${cbs}</div>
+    </div>
+  `;
+}
+
+function togglePayAuth(mid,mo){
+  if(isLeader){togglePay(mid,mo);return;}
+  requirePass('تأكيد الباسورد لتسجيل الدفع',()=>togglePay(mid,mo));
+}
+function guestClickPay(){
+  toast('سجّل دخول كمشرف أولاً لتعديل الدفعات','warn');
+}
+
+function goBack(){showPage('pgMain');updateStats();renderGrid();}
+
+function openAdd(){
+  if(!isLeader){requirePass('باسورد للإضافة',()=>openAdd());return;}
+  editingId=null;
+  document.getElementById('addTitle').innerHTML='<i class="ti ti-user-plus" aria-hidden="true" style="color:#059669"></i> إضافة عضو';
+  document.getElementById('saveLabel').textContent='حفظ';
+  const nxt=db.members.length?Math.max(...db.members.map(m=>m.id))+1:1;
+  document.getElementById('fNum').value=nxt;
+  document.getElementById('fName').value='';
+  document.getElementById('fPhone').value='';
+  openM('mAdd');
+}
+function openEdit(){
+  requirePass('باسورد للتعديل',()=>{
+    editingId=curMemberId;
+    const m=db.members.find(x=>x.id===editingId);
+    if(!m)return;
+    document.getElementById('addTitle').innerHTML='<i class="ti ti-edit" aria-hidden="true" style="color:#1A56DB"></i> تعديل بيانات العضو';
+    document.getElementById('saveLabel').textContent='حفظ التعديل';
+    document.getElementById('fNum').value=m.id;
+    document.getElementById('fName').value=m.name;
+    document.getElementById('fPhone').value=m.phone||'';
+    openM('mAdd');
+  });
+}
+function saveMember(){
+  const num=parseInt(document.getElementById('fNum').value)||0;
+  const name=document.getElementById('fName').value.trim();
+  const phone=document.getElementById('fPhone').value.trim();
+  if(!name){toast('أدخل اسم العضو','err');return;}
+  if(editingId!==null){
+    const idx=db.members.findIndex(m=>m.id===editingId);
+    if(idx>-1){db.members[idx]={id:num||editingId,name,phone};}
+    toast('تم التعديل بنجاح','ok');
+  }else{
+    const usedId=db.members.find(m=>m.id===num);
+    const newId=usedId||!num?db.members.length?Math.max(...db.members.map(m=>m.id))+1:1:num;
+    db.members.push({id:newId,name,phone});
+    toast('تمت الإضافة بنجاح','ok');
+  }
+  db.members.sort((a,b)=>a.id-b.id);
+  saveDB();closeM('mAdd');updateStats();renderGrid();
+  if(editingId&&curMemberId)refreshMemberPage(curMemberId);
+}
+
+function openDeleteConfirm(){
+  requirePass('باسورد للحذف',()=>{
+    deleteId=curMemberId;
+    const m=db.members.find(x=>x.id===deleteId);
+    if(!m)return;
+    document.getElementById('deleteText').textContent=`هل تريد حذف العضو: ${m.name}؟`;
+    openM('mDelete');
+  });
+}
+function doDelete(){
+  db.members=db.members.filter(m=>m.id!==deleteId);
+  // remove payments for this member from paymentsV2
+  Object.keys(db.paymentsV2).forEach(k=>{
+    if(k.startsWith(deleteId+'_'))delete db.paymentsV2[k];
+  });
+  saveDB();closeM('mDelete');
+  toast('تم الحذف','ok');
+  goBack();
+}
+
+function openInviteGen(){
+  if(!isLeader){requirePass('باسورد للدعوة',openInviteGen);return;}
+  const tok=Math.random().toString(36).substring(2,12)+Date.now().toString(36);
+  if(!db.invites)db.invites={};
+  db.invites[tok]={used:false,exp:Date.now()+86400000};
+  saveDB();
+  const url=window.location.href.split('?')[0]+'?inv='+tok;
+  document.getElementById('inviteBox').textContent=url;
+  openM('mInvite');
+}
+function copyInvite(){
+  const txt=document.getElementById('inviteBox').textContent;
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('تم النسخ','ok'));
+  else toast('انسخ الرابط يدوياً','warn');
+}
+function openInviteJoin(){
+  document.getElementById('jName').value='';
+  document.getElementById('jPhone').value='';
+  openM('mJoin');
+}
+function doJoin(){
+  const name=document.getElementById('jName').value.trim();
+  const phone=document.getElementById('jPhone').value.trim();
+  if(!name){toast('أدخل اسمك','err');return;}
+  if(pendingInviteToken){
+    const inv=db.invites[pendingInviteToken];
+    if(!inv||inv.used||Date.now()>inv.exp){toast('الرابط غير صالح','err');closeM('mJoin');return;}
+    db.invites[pendingInviteToken].used=true;
+  }
+  const newId=db.members.length?Math.max(...db.members.map(m=>m.id))+1:1;
+  db.members.push({id:newId,name,phone});
+  saveDB();closeM('mJoin');
+  toast('تم الانضمام بنجاح','ok');
+  guestView();
+}
+function checkInviteParam(){
+  try{
+    const p=new URLSearchParams(window.location.search);
+    const tok=p.get('inv');
+    if(!tok)return;
+    if(!db.invites)db.invites={};
+    const inv=db.invites[tok];
+    if(!inv){toast('الرابط غير صالح','err');return;}
+    if(inv.used){toast('هذا الرابط استُخدم من قبل','err');return;}
+    if(Date.now()>inv.exp){toast('انتهت صلاحية الرابط','warn');return;}
+    pendingInviteToken=tok;
+    openInviteJoin();
+    toast('رابط دعوة صالح! سجّل بياناتك','ok');
+  }catch(e){}
+}
+
+function openExportModal(){
+  if(!isLeader){toast('فقط المشرف يمكنه التصدير','err');return;}
+  openM('mExport');
+}
+
+function getExportRows(){
+  const rows=[['الرقم','الاسم','الهاتف',...MONTHS,'إجمالي الدفعات']];
+  db.members.forEach(m=>{
+    const moPaid=MONTHS.map((_,i)=>getPaid(m.id,CUR_YEAR,i)?'دفع':'لم يدفع');
+    const total=moPaid.filter(x=>x==='دفع').length;
+    rows.push([m.id,m.name,m.phone||'بدون رقم',...moPaid,total+'/12']);
+  });
+  return rows;
+}
+
+function exportXLSX(){
+  closeM('mExport');
+  try{
+    const rows=getExportRows();
+    const ws=XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols']=[{wch:8},{wch:22},{wch:16},...MONTHS.map(()=>({wch:10})),{wch:14}];
+    const wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,ws,'الجمعية '+CUR_YEAR);
+    XLSX.writeFile(wb,'الجمعية_'+CUR_YEAR+'.xlsx');
+    toast('تم تصدير Excel بنجاح','ok');
+  }catch(e){toast('خطأ في التصدير','err');}
+}
+
+function exportDOCX(){
+  closeM('mExport');
+  const rows=getExportRows();
+  let html='<html dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;direction:rtl}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:6px 10px;font-size:12px}th{background:#1A56DB;color:#fff}tr:nth-child(even){background:#f5f5f5}.title{font-size:20px;font-weight:bold;text-align:center;margin-bottom:16px;color:#0C2D6B}.subtitle{text-align:center;color:#666;margin-bottom:12px}</style></head><body>';
+  html+=`<div class="title">قائمة المنفقون - سنة ${CUR_YEAR}</div>`;
+  html+=`<div class="subtitle">تاريخ التصدير: ${new Date().toLocaleDateString('ar-EG')}</div>`;
+  html+='<table><thead><tr>';
+  rows[0].forEach(h=>{html+=`<th>${h}</th>`;});
+  html+='</tr></thead><tbody>';
+  rows.slice(1).forEach(r=>{
+    html+='<tr>';
+    r.forEach((c,ci)=>{
+      const style=c==='دفع'?'color:green;font-weight:bold':c==='لم يدفع'?'color:#999':'';
+      html+=`<td style="${style}">${c}</td>`;
+    });
+    html+='</tr>';
+  });
+  html+='</tbody></table></body></html>';
+  const blob=new Blob(['\uFEFF'+html],{type:'application/msword;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='الجمعية_'+CUR_YEAR+'.doc';
+  a.click();
+  toast('تم تصدير Word بنجاح','ok');
+}
+
+function exportPDF(){
+  closeM('mExport');
+  const rows=getExportRows();
+  let html=`<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><style>
+    @page{size:A4 landscape;margin:15mm}
+    body{font-family:Arial,sans-serif;direction:rtl;font-size:11px}
+    table{border-collapse:collapse;width:100%}
+    th,td{border:1px solid #999;padding:4px 6px}
+    th{background:#1A56DB;color:#fff}
+    tr:nth-child(even){background:#f5f5f5}
+    .title{font-size:18px;font-weight:bold;text-align:center;margin-bottom:10px;color:#0C2D6B}
+    .sub{text-align:center;color:#666;margin-bottom:10px;font-size:12px}
+    .paid{color:green;font-weight:bold}.unpaid{color:#aaa}
+  </style></head><body>
+  <div class="title">قائمة المنفقون - سنة ${CUR_YEAR}</div>
+  <div class="sub">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-EG')}</div>
+  <table><thead><tr>`;
+  rows[0].forEach(h=>{html+=`<th>${h}</th>`;});
+  html+='</tr></thead><tbody>';
+  rows.slice(1).forEach(r=>{
+    html+='<tr>';
+    r.forEach(c=>{
+      const cls=c==='دفع'?'paid':c==='لم يدفع'?'unpaid':'';
+      html+=`<td class="${cls}">${c}</td>`;
+    });
+    html+='</tr>';
+  });
+  html+='</tbody></table></body></html>';
+  const w=window.open('','_blank');
+  if(w){
+    w.document.write(html);
+    w.document.close();
+    setTimeout(()=>{w.print();},600);
+    toast('جاري فتح نافذة الطباعة / PDF','ok');
+  }else{
+    toast('يرجى السماح بالنوافذ المنبثقة','warn');
+  }
+}
+
+loadDB();
+</script>
